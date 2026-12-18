@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A head and shoulders inside a 4:5 profile-card frame drawn as corner brackets: the app's face guide.
+     Everything stays inside the 66dp safe circle of an adaptive icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3.5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M36,40.5 L36,34.5 Q36,31.5 39,31.5 L45,31.5 M63,31.5 L69,31.5 Q72,31.5 72,34.5 L72,40.5 M72,67.5 L72,73.5 Q72,76.5 69,76.5 L63,76.5 M45,76.5 L39,76.5 Q36,76.5 36,73.5 L36,67.5" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M47.5,47 a6.5,6.5 0 1,0 13,0 a6.5,6.5 0 1,0 -13,0 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M42.5,69.5 C42.5,61.5 47.5,57 54,57 C60.5,57 65.5,61.5 65.5,69.5 Z" />
+</vector>
