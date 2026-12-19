@@ -13,6 +13,8 @@ It rates the **photo's quality and presentation**, never the person's looks. Fac
 
 ---
 
+A full example of the report the app produces (one photo, and the three-photo bonus) is in [`docs/sample-report.md`](docs/sample-report.md).
+
 ## How a check works
 
 ```
@@ -328,6 +330,33 @@ val offsetX = (cardW - drawnW) / 2                // centred: zero or negative
 - **Feedback:** buttons, cards and tips press in slightly; a small vibration when a photo is picked and when the result lands; the rating counts up.
 - **Reduced motion:** with the phone's animations off, there's no count-up, no scan loop and no screen transitions.
 
+### 7. Look: font and colours: `ui/theme/`
+
+**Font family: [Bricolage Grotesque](https://fonts.google.com/specimen/Bricolage+Grotesque)** (SIL Open Font License), the only typeface in the app. It is one variable font file, `app/src/main/res/font/bricolage_grotesque.ttf`, and `ui/theme/Type.kt` cuts it into three families by setting its weight and optical-size axes:
+
+| Family in code | Axes | Used for |
+|---|---|---|
+| `DisplayFamily` | weight 700–800, optical size 96 | the big rating numeral |
+| `HeadingFamily` | weight 600–700, optical size 28 | screen titles and section headings |
+| `TextFamily` | weight 400–700, optical size 14 | everything read in sentences: reasons, tips, buttons |
+
+```kotlin
+private fun bricolage(weight: Int, opticalSize: Float) = Font(
+    resId = R.font.bricolage_grotesque,
+    weight = FontWeight(weight),
+    variationSettings = FontVariation.Settings(
+        FontVariation.weight(weight),
+        FontVariation.width(100f),
+        FontVariation.Setting("opsz", opticalSize),
+    ),
+)
+val DisplayFamily = FontFamily(bricolage(700, 96f), bricolage(800, 96f))
+```
+
+Numbers use tabular figures (`tnum`), so the rating does not jitter while it counts up.
+
+**Colours** (`ui/theme/Color.kt`): page `#FFF7F9`, ink `#24142B`, and the brand gradient from `#E0185D` to coral `#FF6B4A`. Green `#13784C` marks good results.
+
 ---
 
 ## Running it
@@ -383,4 +412,4 @@ Set it to `false` and rebuild before recording the demo.
 | The verdict bands (7.0+ = "Use this photo") | `scoring/Weights.kt` |
 | What the AI is asked | the analysis server's prompt (kept with the server, not in this repo) |
 | The steps on the analyzing screen | `ui/UiState.kt` (`Step`) |
-| Colours and type | `ui/theme/` |
+| Colours and type (Bricolage Grotesque) | `ui/theme/Color.kt`, `ui/theme/Type.kt` |
