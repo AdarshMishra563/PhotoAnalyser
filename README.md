@@ -106,7 +106,7 @@ suspend fun measure(photo: LoadedPhoto): Measurements {
             clippedHighlights = ImageMath.clippedHighlights(grey),
             // …
             faces = faces.map { faceSignals(it, photo.bitmap, grey) }
-                .filter { it.box.area >= MIN_FACE_AREA }   // ignore faces under 1% of the photo
+                .filter { it.box.area >= MIN_FACE_AREA }   // ignore faces under 0.2% of the photo
                 .sortedByDescending { it.box.area },        // main face first
         )
     }

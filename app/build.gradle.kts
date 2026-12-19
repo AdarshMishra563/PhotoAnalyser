@@ -25,16 +25,21 @@ android {
         applicationId = "com.datepe.photoanalyzer"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
         buildConfigField("String", "ANALYZER_BASE_URL", "\"$analyzerBaseUrl\"")
         buildConfigField("String", "ANALYZER_KEY", "\"$analyzerKey\"")
         buildConfigField("boolean", "AI_TEST_FALLBACK", aiTestFallback.toString())
+        // Real phones only (arm); the x86 copies of ML Kit's engine are for emulators and double the size.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8: removes unused code (much smaller APK) and optimises Compose, so animations run smoother.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // A demo build: signed with the debug key so it installs straight from Gradle.
             signingConfig = signingConfigs.getByName("debug")
         }

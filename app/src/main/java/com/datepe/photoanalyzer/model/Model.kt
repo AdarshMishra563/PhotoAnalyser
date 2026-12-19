@@ -58,7 +58,7 @@ data class Measurements(
     val clippedHighlights: Float,
     /** Whole-photo share of crushed pixels (luma <= 5). */
     val clippedShadows: Float,
-    /** Faces ML Kit found, biggest first. Faces smaller than 1% of the photo are dropped. */
+    /** Faces ML Kit found, biggest first. Faces smaller than 0.2% of the photo are dropped (a far face still counts; scoring marks it as small). */
     val faces: List<FaceSignals>,
 ) {
     val aspect: Float get() = if (height == 0) 1f else width.toFloat() / height

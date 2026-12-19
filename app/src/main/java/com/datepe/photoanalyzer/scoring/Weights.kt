@@ -126,7 +126,7 @@ object AiScores {
 /** Limits for the phone's measurements, and what each problem costs (as a share 0..1 of its factor). */
 object Thresholds {
     // --- FACE: share of the photo the main face box covers -------------------------------------
-    /** The phone drops faces smaller than this: too small to read. */
+    /** Around 1% the face is barely readable on a phone screen (the phone keeps faces down to 0.2%). */
     const val FACE_TINY = 0.01f
     /** Under ~3% a match has to squint to see you. */
     const val FACE_SMALL = 0.03f

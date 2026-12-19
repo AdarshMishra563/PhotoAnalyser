@@ -367,4 +367,16 @@ class ScorerTest {
             shot = Shot.HALF_BODY,
         )
     }
+
+    @Test
+    fun aFaceALittleFarAwayIsSmallNotMissing() {
+        // About 0.6% of the photo: what a half-body shot taken from a few steps back gives.
+        val far = photo(faces = listOf(face(left = 0.46f, top = 0.20f, right = 0.54f, bottom = 0.27f)))
+        for (aiResult in listOf(AiResult.Unavailable("offline"), seen())) {
+            val r = Scorer.score(far, aiResult)
+            assertTrue("blockers ${r.blockers}", r.blockers.none { it.contains("No face") })
+            assertTrue("rating ${r.rating}", r.rating <= Caps.SMALL_FACE)
+            assertEquals("Get closer: head and shoulders", r.tips.first { it.factor == FactorId.FACE }.title)
+        }
+    }
 }

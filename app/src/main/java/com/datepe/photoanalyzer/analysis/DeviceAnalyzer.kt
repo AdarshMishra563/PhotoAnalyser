@@ -121,21 +121,30 @@ class DeviceAnalyzer(private val context: Context) {
         )
     }
 
-    /** Runs ML Kit face detection. Returns an empty list if it fails, so the rest of the report still works. */
+    /**
+     * Runs ML Kit face detection. If the first pass finds nothing, a second pass looks for smaller
+     * faces (someone a few steps away) before deciding there is no face. Returns an empty list if
+     * detection fails, so the rest of the report still works.
+     */
     private suspend fun detectFaces(bitmap: Bitmap): List<Face> =
         try {
-            val detector = FaceDetection.getClient(FACE_OPTIONS)
-            try {
-                detector.process(InputImage.fromBitmap(bitmap, 0)).await()
-            } finally {
-                detector.close()
-            }
+            val image = InputImage.fromBitmap(bitmap, 0)
+            detectWith(FACE_OPTIONS, image).ifEmpty { detectWith(FAR_FACE_OPTIONS, image) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             Log.w(TAG, "Face detection failed; carrying on without faces", e)
             emptyList()
         }
+
+    private suspend fun detectWith(options: FaceDetectorOptions, image: InputImage): List<Face> {
+        val detector = FaceDetection.getClient(options)
+        try {
+            return detector.process(image).await()
+        } finally {
+            detector.close()
+        }
+    }
 
     // --- loading -------------------------------------------------------------------------------
 
@@ -234,8 +243,8 @@ class DeviceAnalyzer(private val context: Context) {
         const val UPLOAD_MAX_SIDE = 1280
         const val UPLOAD_QUALITY = 85
 
-        /** Faces covering less than 1% of the photo are ignored (people in the background). */
-        const val MIN_FACE_AREA = 0.01f
+        /** Faces under 0.2% of the photo are ignored (specks in the background). A main face a little far away is kept, and the scoring marks it as small. */
+        const val MIN_FACE_AREA = 0.002f
 
         val SIDE_SWAPPING_ORIENTATIONS = setOf(
             ExifInterface.ORIENTATION_TRANSPOSE,
@@ -250,7 +259,16 @@ class DeviceAnalyzer(private val context: Context) {
             .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_ALL)
             .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_NONE)
             .setContourMode(FaceDetectorOptions.CONTOUR_MODE_NONE)
-            .setMinFaceSize(0.05f)
+            .setMinFaceSize(0.03f) // heads down to 3% of the photo's width, so faces a little far away are still found
+            .build()
+
+        /** The second pass, only when the first finds nothing: smaller heads, down to 1.5% of the width. */
+        val FAR_FACE_OPTIONS: FaceDetectorOptions = FaceDetectorOptions.Builder()
+            .setPerformanceMode(FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE)
+            .setClassificationMode(FaceDetectorOptions.CLASSIFICATION_MODE_ALL)
+            .setLandmarkMode(FaceDetectorOptions.LANDMARK_MODE_NONE)
+            .setContourMode(FaceDetectorOptions.CONTOUR_MODE_NONE)
+            .setMinFaceSize(0.015f)
             .build()
     }
 }
